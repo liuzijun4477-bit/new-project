@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0c12">
+  <meta name="description" content="TaskPilot AI — a private, local-first productivity dashboard.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>TaskPilot AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#dashboard" aria-label="TaskPilot AI dashboard">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>TaskPilot <strong>AI</strong></span>
+      </a>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="tasks" type="button">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>Tasks</span>
+          <span class="nav-count" id="taskCountBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="assistant" type="button">
+          <span class="nav-icon" aria-hidden="true">✦</span><span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-view="analytics" type="button">
+          <span class="nav-icon" aria-hidden="true">▥</span><span>Analytics</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span>
+        </button>
+        <button class="nav-item" data-view="about" type="button">
+          <span class="nav-icon" aria-hidden="true">ⓘ</span><span>About</span>
+        </button>
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">TP</div>
+          <div>
+            <strong>My Workspace</strong>
+            <small>Personal plan</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="topbar-date">
+          <span id="topDate"></span>
+          <span class="status-dot"><i></i> Local-first</span>
+        </div>
+        <button class="primary-button topbar-add" id="quickAddButton" type="button">
+          <span aria-hidden="true">＋</span> New task
+        </button>
+      </header>
+
+      <div class="view-container">
+        <section class="view active" id="dashboardView" data-view-section="dashboard">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">OVERVIEW</p>
+              <h1 id="welcomeHeading">Good morning</h1>
+              <p class="page-subtitle" id="currentDate"></p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-icon violet">✓</div><div><p>Total tasks</p><strong id="totalTasks">0</strong></div></article>
+            <article class="stat-card"><div class="stat-icon green">↗</div><div><p>Completed</p><strong id="completedTasks">0</strong></div></article>
+            <article class="stat-card"><div class="stat-icon amber">◷</div><div><p>Pending</p><strong id="pendingTasks">0</strong></div></article>
+            <article class="stat-card"><div class="stat-icon blue">◎</div><div><p>Productivity</p><strong id="productivityRate">0%</strong></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel task-overview">
+              <div class="panel-header">
+                <div><p class="eyebrow">TODAY</p><h2>Task overview</h2></div>
+                <button class="text-button" type="button" data-view-link="tasks">View all <span>→</span></button>
+              </div>
+              <div class="progress-summary">
+                <div class="progress-ring" id="progressRing" style="--progress: 0"><div><strong id="ringPercent">0%</strong><span>complete</span></div></div>
+                <div class="progress-copy">
+                  <p id="progressMessage">Ready for a productive day?</p>
+                  <div class="progress-track"><div id="progressBar"></div></div>
+                  <small id="progressDetail">0 of 0 tasks completed</small>
+                </div>
+              </div>
+              <div class="today-task-list" id="todayTaskList"></div>
+            </article>
+
+            <div class="dashboard-side">
+              <article class="panel">
+                <div class="panel-header"><div><p class="eyebrow">FOCUS</p><h2>Daily goal</h2></div></div>
+                <div class="goal-row"><div><strong id="goalCompleted">0</strong><span> / <b id="goalTarget">5</b> tasks</span></div><button class="icon-button small" id="editGoalButton" type="button" aria-label="Edit daily goal">⋯</button></div>
+                <div class="goal-track"><div id="goalBar"></div></div>
+              </article>
+              <article class="panel motivation-card">
+                <div class="motivation-icon" aria-hidden="true">✦</div>
+                <div><p class="eyebrow">DAILY MOTIVATION</p><blockquote id="motivationMessage">Small steps every day lead to big results.</blockquote></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="tasksView" data-view-section="tasks">
+          <div class="page-heading">
+            <div><p class="eyebrow">WORKSPACE</p><h1>My tasks</h1><p class="page-subtitle">Plan, prioritize, and complete with confidence.</p></div>
+            <button class="primary-button" id="tasksAddButton" type="button"><span>＋</span> New task</button>
+          </div>
+          <article class="panel task-panel">
+            <div class="task-toolbar">
+              <label class="search-field"><span aria-hidden="true">⌕</span><input id="taskSearch" type="search" placeholder="Search tasks..." autocomplete="off"></label>
+              <div class="filter-group" id="statusFilters" aria-label="Filter by status">
+                <button class="filter-button active" type="button" data-status="all">All</button>
+                <button class="filter-button" type="button" data-status="active">Active</button>
+                <button class="filter-button" type="button" data-status="completed">Completed</button>
+              </div>
+              <label class="select-wrap"><span class="sr-only">Filter by priority</span>
+                <select id="priorityFilter"><option value="all">All priorities</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select>
+              </label>
+            </div>
+            <div class="task-table-head"><span>Task</span><span>Priority</span><span>Due date</span><span></span></div>
+            <div class="task-list" id="taskList"></div>
+          </article>
+        </section>
+
+        <section class="view" id="assistantView" data-view-section="assistant">
+          <div class="page-heading"><div><p class="eyebrow">LOCAL PLANNER</p><h1>AI Assistant</h1><p class="page-subtitle">Turn a big goal into a practical action plan. Runs locally with templates.</p></div></div>
+          <div class="assistant-grid">
+            <article class="panel goal-builder">
+              <div class="assistant-hero"><div class="assistant-orb" aria-hidden="true">✦</div><div><span>TaskPilot Local Assistant</span><p>Template-powered planning</p></div></div>
+              <label for="goalInput">What would you like to accomplish?</label>
+              <textarea id="goalInput" maxlength="500" placeholder="Example: Launch my portfolio website in two weeks"></textarea>
+              <div class="goal-actions"><span id="goalCharacterCount">0 / 500</span><button class="primary-button" id="generatePlanButton" type="button">Generate plan ✦</button></div>
+            </article>
+            <article class="panel plan-result" id="planResult">
+              <div class="empty-plan"><div class="empty-icon">✦</div><h2>Ready when you are</h2><p>Describe a goal and I’ll create a clear, actionable local template.</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="analyticsView" data-view-section="analytics">
+          <div class="page-heading"><div><p class="eyebrow">INSIGHTS</p><h1>Analytics</h1><p class="page-subtitle">Understand your momentum and keep progressing.</p></div></div>
+          <div class="analytics-grid">
+            <article class="panel chart-panel"><div class="panel-header"><div><p class="eyebrow">THIS WEEK</p><h2>Daily overview</h2></div></div><div class="bar-chart" id="barChart"></div></article>
+            <article class="panel"><div class="panel-header"><div><p class="eyebrow">DISTRIBUTION</p><h2>Task status</h2></div></div><div class="status-chart"><div class="donut" id="statusDonut"><div><strong id="donutPercent">0%</strong><span>completed</span></div></div><div class="chart-legend"><div><i class="legend-dot green-dot"></i><span>Completed</span><strong id="legendCompleted">0</strong></div><div><i class="legend-dot violet-dot"></i><span>Active</span><strong id="legendActive">0</strong></div></div></div></article>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView" data-view-section="settings">
+          <div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="page-subtitle">Personalize your TaskPilot workspace.</p></div></div>
+          <div class="settings-grid">
+            <article class="panel settings-card"><h2>Appearance</h2><div class="setting-row"><div><strong>Dark theme</strong><p>Use the TaskPilot dark interface</p></div><label class="toggle"><input type="checkbox" id="darkThemeToggle" checked><span></span></label></div></article>
+            <article class="panel settings-card"><h2>Workspace</h2><div class="setting-row"><div><strong>Daily goal</strong><p>Target tasks to complete each day</p></div><button class="secondary-button" id="settingsGoalButton" type="button">Edit goal</button></div></article>
+            <article class="panel settings-card danger-card"><h2>Data</h2><div class="setting-row"><div><strong>Clear all tasks</strong><p>Permanently remove every saved task</p></div><button class="danger-button" id="clearTasksButton" type="button">Clear tasks</button></div></article>
+          </div>
+        </section>
+
+        <section class="view" id="aboutView" data-view-section="about">
+          <div class="page-heading"><div><p class="eyebrow">OPEN SOURCE</p><h1>About TaskPilot AI</h1></div></div>
+          <article class="panel about-card">
+            <div class="about-brand"><span class="brand-mark large" aria-hidden="true">✓</span><div><h2>TaskPilot AI</h2><p>Local-first productivity, beautifully focused.</p></div></div>
+            <p>TaskPilot AI is an open-source productivity dashboard for organizing tasks, tracking progress, and turning goals into actionable plans. It stores data in your browser and requires no paid API or subscription.</p>
+            <dl class="about-details"><div><dt>Creator</dt><dd><a href="https://github.com/liuzijun4477-bit" target="_blank" rel="noopener noreferrer">liuzijun4477-bit</a></dd></div><div><dt>Contributors</dt><dd>Open to community contributions</dd></div><div><dt>License</dt><dd>MIT License</dd></div><div><dt>Repository</dt><dd><a href="https://github.com/liuzijun4477-bit/new-project" target="_blank" rel="noopener noreferrer">github.com/liuzijun4477-bit/new-project</a></dd></div></dl>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="taskDialog" aria-labelledby="taskDialogTitle">
+    <form id="taskForm">
+      <div class="dialog-header"><div><p class="eyebrow">TASK DETAILS</p><h2 id="taskDialogTitle">Create a task</h2></div><button class="icon-button" id="closeTaskDialog" type="button" aria-label="Close">×</button></div>
+      <input id="taskId" type="hidden">
+      <label>Task name <span aria-hidden="true">*</span><input id="taskTitle" type="text" maxlength="120" required placeholder="What needs to be done?"></label>
+      <label>Notes<textarea id="taskNotes" maxlength="500" placeholder="Add context or details"></textarea></label>
+      <div class="form-grid">
+        <label>Priority<select id="taskPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+        <label>Due date<input id="taskDueDate" type="date"></label>
+      </div>
+      <p class="form-error" id="taskFormError" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" id="cancelTaskDialog" type="button">Cancel</button><button class="primary-button" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="goalDialog" aria-labelledby="goalDialogTitle">
+    <form id="goalForm">
+      <div class="dialog-header"><div><p class="eyebrow">DAILY FOCUS</p><h2 id="goalDialogTitle">Set your goal</h2></div><button class="icon-button" id="closeGoalDialog" type="button" aria-label="Close">×</button></div>
+      <label>Tasks per day<input id="goalInputNumber" type="number" min="1" max="30" required></label>
+      <div class="dialog-actions"><button class="secondary-button" id="cancelGoalDialog" type="button">Cancel</button><button class="primary-button" type="submit">Save goal</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js"></script>
+</body>
+</html>
